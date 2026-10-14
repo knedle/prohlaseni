@@ -66,6 +66,7 @@ function render() {
   list.innerHTML = visible.map(renderCard).join('');
 
   const done = pledges.filter(p => p.status === 'splněno').length;
+  const partial = pledges.filter(p => p.status === 'částečně').length;
   const failed = pledges.filter(p => p.status === 'nesplněno').length;
   const waiting = pledges.filter(p => p.status === 'čekající').length;
   const total = pledges.length;
@@ -74,6 +75,7 @@ function render() {
   document.getElementById('counter-pct').textContent = `${pct} %`;
   document.getElementById('counter-cekajici').textContent = waiting;
   document.getElementById('counter-nesplneno').textContent = failed;
+  document.getElementById('counter-castecne').textContent = partial;
   document.getElementById('counter-splneno').textContent = done;
 }
 
@@ -84,27 +86,31 @@ function renderCard(p) {
   const statusNote = p.statusNote
     ? `<p class="pledge-status-note">${escapeHtml(p.statusNote)}</p>`
     : '';
-  const statusLabel = { 'čekající': 'Čekající', 'nesplněno': 'Nesplněno', 'splněno': 'Splněno' }[p.status];
-  const statusIcon = { 'čekající': '?', 'nesplněno': '✕', 'splněno': '✓' }[p.status];
+  const statusLabel = { 'čekající': 'Čekající', 'nesplněno': 'Nesplněno', 'částečně': 'Částečně', 'splněno': 'Splněno' }[p.status];
+  const statusIcon = { 'čekající': '?', 'nesplněno': '✕', 'částečně': '◐', 'splněno': '✓' }[p.status];
   const statusQuoBadge = p.statusQuo
     ? `<span class="badge badge-statusquo" data-filter-type="statusquo" data-filter-value="true">Status quo</span>`
     : '';
   return `
     <div class="pledge-card">
       <div class="pledge-row">
-        <span class="pledge-status-icon pledge-status-icon-${p.status}" role="img" aria-label="${statusLabel}">${statusIcon}</span>
+        <span class="pledge-status-icon pledge-status-icon-${slug(p.status)}" role="img" aria-label="${statusLabel}">${statusIcon}</span>
         <span class="pledge-text">${escapeHtml(p.text)}</span>
       </div>
       <div class="pledge-badges">
         <span class="badge badge-category" data-filter-type="category" data-filter-value="${escapeHtml(p.category)}">${escapeHtml(p.category)}</span>
-        <span class="badge badge-priority badge-priority-${p.priority}" data-filter-type="priority" data-filter-value="${p.priority}">${p.priority === 'vysoká' ? 'Vysoká priorita' : 'Nízká priorita'}</span>
-        <span class="badge badge-status badge-status-${p.status}" data-filter-type="status" data-filter-value="${p.status}">${statusLabel}</span>
+        <span class="badge badge-priority badge-priority-${slug(p.priority)}" data-filter-type="priority" data-filter-value="${p.priority}">${p.priority === 'vysoká' ? 'Vysoká priorita' : 'Nízká priorita'}</span>
+        <span class="badge badge-status badge-status-${slug(p.status)}" data-filter-type="status" data-filter-value="${p.status}">${statusLabel}</span>
         ${statusQuoBadge}
       </div>
       ${extra}
       ${statusNote}
     </div>
   `;
+}
+
+function slug(str) {
+  return str.normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
 function escapeHtml(str) {
