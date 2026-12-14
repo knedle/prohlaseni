@@ -2,7 +2,7 @@ let pledges = [];
 const filters = { category: 'all', priority: 'all', status: 'all', statusquo: 'all' };
 
 async function init() {
-  const res = await fetch('data/pledges.json');
+  const res = await fetch('data/pledges.json', { cache: 'no-cache' });
   pledges = await res.json();
   populateCategoryFilter();
   attachFilterHandlers();
